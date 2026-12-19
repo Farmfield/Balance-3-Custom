@@ -2,7 +2,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const sharp = require('sharp');
 
-const assets = path.resolve(__dirname, '../assets/active-max');
+const assets = path.resolve(__dirname, '../assets/r480');
 const sheet = path.resolve(__dirname, '../source/balance3-numeral-sheet.png');
 const columns = [60,390,735,1080,1410];
 const rows = [50,385,730,1065];
@@ -56,13 +56,6 @@ async function main() {
     const dir=path.join(assets,'time/balance3',layer);
     await fs.mkdir(dir,{recursive:true});
     await Promise.all(glyphs.map(async(g,n)=>fs.writeFile(path.join(dir,n===10?'colon.png':n+'.png'),n===10 ? await colonSprite(layer) : await sprite(g,scale,color,84))));
-  }
-  for (const [index,folder] of ['time','time/balance3'].entries()) {
-    const samples=await Promise.all([1,0,0,9].map((digit,i)=>sharp(path.join(assets,folder,i<2?'hour':'minute',digit+'.png')).resize(34,34,{fit:'contain',background:'#00000000'}).png().toBuffer()));
-    const layers=samples.map((input,i)=>({input,left:104+i*38+(index&&i>=2?10:0),top:18}));
-    if(index)layers.push({input:await sharp(path.join(assets,'time/balance3/minute/colon.png')).resize(6,34,{fit:'contain',background:'#00000000'}).png().toBuffer(),left:180,top:18});
-    await sharp({create:{width:360,height:70,channels:4,background:'#16282e'}})
-      .composite(layers).png().toFile(path.join(assets,'edit','font-'+index+'.png'));
   }
 }
 if (require.main === module) main().catch(error=>{console.error(error);process.exitCode=1});

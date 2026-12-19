@@ -1,60 +1,89 @@
-// API 3 bridge for the frozen, approved Balance 2.1 rendering code.
-const hmUI = __$$R$$__('@zos/ui')
-const modernSensors = __$$R$$__('@zos/sensor')
-const modernApp = __$$R$$__('@zos/app')
-const modernRouter = __$$R$$__('@zos/router')
-const modernFS = __$$R$$__('@zos/fs')
-const sharedAPI = __$$R$$__('@zos/share-storage')
-const hmSetting = {getScreenType: modernApp.getScene, screen_type: {WATCHFACE: modernApp.SCENE_WATCHFACE, AOD: modernApp.SCENE_AOD}}
-const hmApp = {startApp: p => modernRouter.launchApp({appId: p.appid, url: p.url, native: false})}
+// Modern API bridge (API 2.0+): maps @zos modules onto the hmUI/hmSensor/hmSetting/hmApp/hmFS/timer
+// globals used by the renderer. Optional modules (share-storage, fs, world clock, device info)
+// degrade gracefully on older firmware; app shortcuts only launch when the target app is installed.
+function __zosModule(name) { try { return __$$R$$__(name) } catch (_) { return null } }
+const modernUI = __zosModule('@zos/ui')
+const modernSensors = __zosModule('@zos/sensor') || {}
+const modernApp = __zosModule('@zos/app') || {}
+const modernRouter = __zosModule('@zos/router') || {}
+const modernFS = __zosModule('@zos/fs') || {}
+const modernDevice = __zosModule('@zos/device') || {}
+const sharedAPI = __zosModule('@zos/share-storage')
+const hmUI = modernUI || {}
+const SCENE_WATCHFACE = modernApp.SCENE_WATCHFACE !== undefined ? modernApp.SCENE_WATCHFACE : 1
+const SCENE_AOD = modernApp.SCENE_AOD !== undefined ? modernApp.SCENE_AOD : 2
+const hmSetting = {
+  getScreenType: () => { try { return modernApp.getScene() } catch (_) { return SCENE_WATCHFACE } },
+  screen_type: { WATCHFACE: SCENE_WATCHFACE, AOD: SCENE_AOD },
+  getDeviceInfo: () => { try { const i = modernDevice.getDeviceInfo(); return i && i.width > 0 ? i : { width: 480, height: 480, screenShape: 1 } } catch (_) { return { width: 480, height: 480, screenShape: 1 } } }
+}
+const hmApp = {
+  startApp: function (p) {
+    try {
+      if (p.name) {
+        if (typeof modernRouter.getAppIdByName !== 'function') return false
+        if (modernRouter.getAppIdByName(p.name) !== p.appid) return false
+      }
+      modernRouter.launchApp({ appId: p.appid, url: p.url, native: false })
+      return true
+    } catch (_) { return false }
+  }
+}
 const hmFS = {
   O_RDONLY: modernFS.O_RDONLY, O_WRONLY: modernFS.O_WRONLY, O_CREAT: modernFS.O_CREAT, O_TRUNC: modernFS.O_TRUNC,
-  open: (path, flag) => modernFS.openSync({path, flag}), close: fd => modernFS.closeSync({fd}),
-  read: (fd, buffer, offset, length) => modernFS.readSync({fd, buffer, options: {offset, length}}),
-  write: (fd, buffer, offset, length) => modernFS.writeSync({fd, buffer, options: {offset, length}})
+  open: (path, flag) => modernFS.openSync({ path, flag }), close: fd => modernFS.closeSync({ fd }),
+  read: (fd, buffer, offset, length) => modernFS.readSync({ fd, buffer, options: { offset, length } }),
+  write: (fd, buffer, offset, length) => modernFS.writeSync({ fd, buffer, options: { offset, length } })
 }
 const hmSensor = {
-  id: {TIME:'TIME',BATTERY:'BATTERY',STEP:'STEP',DISTANCE:'DISTANCE',HEART:'HEART',WEATHER:'WEATHER',WORLD_CLOCK:'WORLD_CLOCK'},
-  event: {CHANGE:'CHANGE',LAST:'LAST',MINUTEEND:'MINUTE'},
+  id: { TIME: 'TIME', BATTERY: 'BATTERY', STEP: 'STEP', DISTANCE: 'DISTANCE', HEART: 'HEART', WEATHER: 'WEATHER', WORLD_CLOCK: 'WORLD_CLOCK', CALORIE: 'CALORIE' },
+  event: { CHANGE: 'CHANGE', LAST: 'LAST', MINUTEEND: 'MINUTE' },
   createSensor(name) {
-    const types = {TIME:'Time',BATTERY:'Battery',STEP:'Step',DISTANCE:'Distance',HEART:'HeartRate',WEATHER:'Weather',WORLD_CLOCK:'WorldClock'}
+    const types = { TIME: 'Time', BATTERY: 'Battery', STEP: 'Step', DISTANCE: 'Distance', HEART: 'HeartRate', WEATHER: 'Weather', WORLD_CLOCK: 'WorldClock', CALORIE: 'Calorie' }
     let native
-    try {native = new modernSensors[types[name]]()} catch (error) {
-      // Some firmware does not expose WorldClock to watch faces. The approved
-      // renderer already has its Washington/DST fallback for this case.
-      if (name === 'WORLD_CLOCK') return {init(){},uninit(){},getWorldClockInfo(){return null}}
+    try { native = new modernSensors[types[name]]() } catch (error) {
+      // WorldClock and some sensors are unavailable on older firmware; renderers carry fallbacks.
+      if (name === 'WORLD_CLOCK') return { init() {}, uninit() {}, event: { CHANGE: 'CHANGE', LAST: 'LAST', MINUTEEND: 'MINUTE' }, getWorldClockCountInfo() { return 0 }, getWorldClockInfo() { return null } }
       throw error
     }
-    const callbacks = new Map()
     let minuteCallback = null, minuteRegistered = false
     const sensor = {
-      event: {CHANGE:'CHANGE',LAST:'LAST',MINUTEEND:'MINUTE'},
+      event: { CHANGE: 'CHANGE', LAST: 'LAST', MINUTEEND: 'MINUTE' },
       addEventListener(event, callback) {
         if (event === 'MINUTE') {
           minuteCallback = callback
-          if (!minuteRegistered) {native.onPerMinute(() => {if (minuteCallback) minuteCallback()}); minuteRegistered = true}
-        } else {callbacks.set(event,callback); native[event === 'LAST' ? 'onLastChange' : 'onChange'](callback)}
+          if (!minuteRegistered && typeof native.onPerMinute === 'function') { native.onPerMinute(() => { if (minuteCallback) minuteCallback() }); minuteRegistered = true }
+        } else {
+          const method = event === 'LAST' ? 'onLastChange' : 'onChange'
+          if (typeof native[method] === 'function') native[method](callback)
+        }
       },
       removeEventListener(event, callback) {
         if (event === 'MINUTE') minuteCallback = null
-        else {native[event === 'LAST' ? 'offLastChange' : 'offChange'](callback); callbacks.delete(event)}
+        else {
+          const method = event === 'LAST' ? 'offLastChange' : 'offChange'
+          if (typeof native[method] === 'function') native[method](callback)
+        }
       }
     }
     if (name === 'TIME') {
-      const getters = {hour:'getHours',minute:'getMinutes',week:'getDay',day:'getDate',month:'getMonth',utc:'getTime'}
-      Object.keys(getters).forEach(key => Object.defineProperty(sensor,key,{get:()=>native[getters[key]]()}))
-    } else if (name === 'HEART') Object.defineProperty(sensor,'last',{get:()=>native.getLast()})
+      const getters = { hour: 'getHours', minute: 'getMinutes', week: 'getDay', day: 'getDate', month: 'getMonth', utc: 'getTime' }
+      Object.keys(getters).forEach(key => Object.defineProperty(sensor, key, { get: () => native[getters[key]]() }))
+    } else if (name === 'HEART') Object.defineProperty(sensor, 'last', { get: () => native.getLast() })
     else if (name === 'WEATHER') sensor.getForecastWeather = () => typeof native.getForecastWeather === 'function' ? native.getForecastWeather() : native.getForecast()
-    else if (name === 'WORLD_CLOCK') {sensor.init = () => {}; sensor.uninit = () => {}; sensor.getWorldClockInfo = i => native.getInfo(i)}
-    else Object.defineProperty(sensor,'current',{get:()=>native.getCurrent()})
+    else if (name === 'WORLD_CLOCK') { sensor.init = () => {}; sensor.uninit = () => {}; sensor.getWorldClockCountInfo = () => typeof native.getCount === 'function' ? native.getCount() : 1; sensor.getWorldClockInfo = i => native.getInfo(i) }
+    else Object.defineProperty(sensor, 'current', { get: () => native.getCurrent() })
     return sensor
   }
 }
-const timer = {createTimer: (_, repeat, callback) => setInterval(callback,repeat), stopTimer: id => clearInterval(id)}
+const timer = { createTimer: (_, repeat, callback) => setInterval(callback, repeat), stopTimer: id => clearInterval(id) }
 
+// Companion app IDs. Balance Timer publishes its countdown in shared storage scope 'balance21-timer'
+// and in timer-state.json (API 3.0+ share-storage; unavailable firmware shows the world clock only).
 const TIMER_APP_ID = 1139772
+const HEALTH_APP_ID = 1139582
 let timerStorage = null, timerFiles = null
-try {timerStorage = new sharedAPI.TypedStorage(TIMER_APP_ID,'balance21-timer'); timerFiles = new sharedAPI.FileSystem(TIMER_APP_ID)} catch (_) {}
+if (sharedAPI) try { timerStorage = new sharedAPI.TypedStorage(TIMER_APP_ID, 'balance21-timer'); timerFiles = new sharedAPI.FileSystem(TIMER_APP_ID) } catch (_) {}
 let lastTimerRaw = '', lastTimerState = null
 function readSharedTimer(fromFile = false) {
   // The app can only change its state while it is open. Capture its durable
@@ -63,13 +92,13 @@ function readSharedTimer(fromFile = false) {
   let raw = ''
   // A shared-storage reader may still hold the previous running value after
   // Stop/Done. The JSON file written by the app is authoritative on resume.
-  try {if (timerFiles) raw = timerFiles.readFileSync({path:'timer-state.json',options:{encoding:'utf8'}})} catch (_) {}
-  if (!raw) try {if (timerStorage) raw = timerStorage.getString('timer','')} catch (_) {}
+  try { if (timerFiles) raw = timerFiles.readFileSync({ path: 'timer-state.json', options: { encoding: 'utf8' } }) } catch (_) {}
+  if (!raw) try { if (timerStorage) raw = timerStorage.getString('timer', '') } catch (_) {}
   if (raw !== lastTimerRaw) {
     lastTimerRaw = raw; lastTimerState = null
-    try {const s = JSON.parse(raw); if (s.version === 1 && s.state === 'running' && Number.isFinite(s.endMs) && Number.isInteger(s.durationSeconds) && s.durationSeconds > 0 && s.durationSeconds <= 86399 && typeof s.token === 'string') lastTimerState = s} catch (_) {}
+    try { const s = JSON.parse(raw); if (s.version === 1 && s.state === 'running' && Number.isFinite(s.endMs) && Number.isInteger(s.durationSeconds) && s.durationSeconds > 0 && s.durationSeconds <= 86399 && typeof s.token === 'string') lastTimerState = s } catch (_) {}
   }
   return lastTimerState
 }
-function timerRemaining(state) {return state ? Math.max(0,Math.ceil((state.endMs-Date.now())/1000)) : 0}
+function timerRemaining(state) { return state ? Math.max(0, Math.ceil((state.endMs - Date.now()) / 1000)) : 0 }
 

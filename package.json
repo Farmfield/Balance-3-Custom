@@ -1,12 +1,14 @@
 {
   "name": "balance-x",
-  "version": "1.0.8",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Balance X with a live Balance Timer countdown",
+  "description": "Balance X with a live Balance Timer countdown, editable edge complications and colours",
   "scripts": {
     "generate": "node scripts/balance21-timer-runtime.cjs",
-    "build": "node -r ./scripts/compact-tga.cjs ./scripts/zeus.cjs build -t \"Amazfit Balance 2\"",
+    "artwork": "node scripts/artwork-layers.cjs && node scripts/build-resolution-assets.cjs",
+    "assets:res": "node scripts/build-resolution-assets.cjs",
+    "build": "node -r ./scripts/compact-tga.cjs ./scripts/zeus.cjs build",
     "preview": "node -r ./scripts/compact-tga.cjs ./scripts/zeus.cjs preview -t \"Amazfit Balance 2\"",
     "test": "node --test tests/*.test.cjs",
     "verify": "node scripts/verify-package.cjs"

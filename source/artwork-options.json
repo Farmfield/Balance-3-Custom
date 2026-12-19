@@ -1,0 +1,211 @@
+{
+  "chars": " 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.:%-",
+  "main": [
+    [
+      "Original green",
+      "52875e"
+    ],
+    [
+      "Teal",
+      "217785"
+    ],
+    [
+      "Turquoise",
+      "2cbfae"
+    ],
+    [
+      "Mint",
+      "5acb99"
+    ],
+    [
+      "Green",
+      "50b65b"
+    ],
+    [
+      "Lime",
+      "96bd3f"
+    ],
+    [
+      "Yellow",
+      "e5cc43"
+    ],
+    [
+      "Gold",
+      "e5a43c"
+    ],
+    [
+      "Orange",
+      "ff6b2c"
+    ],
+    [
+      "Coral",
+      "ef6351"
+    ],
+    [
+      "Red",
+      "e84444"
+    ],
+    [
+      "Crimson",
+      "cb3b60"
+    ],
+    [
+      "Rose",
+      "df548d"
+    ],
+    [
+      "Pink",
+      "e375bb"
+    ],
+    [
+      "Magenta",
+      "cb4cc7"
+    ],
+    [
+      "Purple",
+      "9d60d7"
+    ],
+    [
+      "Violet",
+      "785ed7"
+    ],
+    [
+      "Indigo",
+      "5b6dd6"
+    ],
+    [
+      "Blue",
+      "438edb"
+    ],
+    [
+      "Sky",
+      "4fb7df"
+    ],
+    [
+      "Cyan",
+      "39c7d4"
+    ]
+  ],
+  "accent": [
+    [
+      "White",
+      "ffffff"
+    ],
+    [
+      "Teal",
+      "217785"
+    ],
+    [
+      "Turquoise",
+      "2cbfae"
+    ],
+    [
+      "Mint",
+      "5acb99"
+    ],
+    [
+      "Green",
+      "50b65b"
+    ],
+    [
+      "Lime",
+      "96bd3f"
+    ],
+    [
+      "Yellow",
+      "e5cc43"
+    ],
+    [
+      "Gold",
+      "e5a43c"
+    ],
+    [
+      "Orange",
+      "ff6b2c"
+    ],
+    [
+      "Coral",
+      "ef6351"
+    ],
+    [
+      "Red",
+      "e84444"
+    ],
+    [
+      "Crimson",
+      "cb3b60"
+    ],
+    [
+      "Rose",
+      "df548d"
+    ],
+    [
+      "Pink",
+      "e375bb"
+    ],
+    [
+      "Magenta",
+      "cb4cc7"
+    ],
+    [
+      "Purple",
+      "9d60d7"
+    ],
+    [
+      "Violet",
+      "785ed7"
+    ],
+    [
+      "Indigo",
+      "5b6dd6"
+    ],
+    [
+      "Blue",
+      "438edb"
+    ],
+    [
+      "Sky",
+      "4fb7df"
+    ],
+    [
+      "Cyan",
+      "39c7d4"
+    ]
+  ],
+  "weatherCrop": {
+    "x": 154,
+    "y": 74,
+    "w": 172,
+    "h": 37
+  },
+  "fields": [
+    "Date",
+    "World time",
+    "Distance",
+    "Battery",
+    "Steps",
+    "Next sun event",
+    "Calories",
+    "Heart rate",
+    "Temperature",
+    "Sunrise",
+    "Sunset",
+    "Empty"
+  ],
+  "edit": {
+    "height": 24,
+    "startY": 118,
+    "step": 24,
+    "widths": [
+      360,
+      360,
+      360,
+      360,
+      360,
+      360,
+      360,
+      360,
+      360
+    ]
+  }
+}

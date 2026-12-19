@@ -5,31 +5,33 @@
     "appName": "Balance X",
     "appType": "watchface",
     "version": {
-      "name": "1.0.8",
-      "code": 9
+      "name": "1.1.0",
+      "code": 10
     },
     "icon": "icon.png",
     "cover": [
       "preview.png"
     ],
     "vender": "Farmfield",
-    "description": "Balance X with a live Balance Timer countdown"
+    "description": "Black Balance face with white Balance 3 digits, a live Balance Timer countdown and editable edge complications, main and accent colours"
   },
   "runtime": {
     "apiVersion": {
-      "minVersion": "4.0.0",
-      "target": "4.0.0",
-      "compatible": "4.0.0"
+      "minVersion": "2.0.0",
+      "target": "2.0.0",
+      "compatible": "2.0.0"
     }
   },
   "permissions": [
     "device:os.local_storage",
+    "data:os.device.info",
     "data:user.hd.heart_rate",
     "data:user.hd.step",
-    "data:user.hd.distance"
+    "data:user.hd.distance",
+    "data:user.hd.calorie"
   ],
   "targets": {
-    "active-max": {
+    "r480": {
       "designWidth": 480,
       "module": {
         "watchface": {
@@ -63,6 +65,232 @@
         {
           "name": "Balance 2",
           "deviceSource": 9572611
+        },
+        {
+          "name": "Balance 2 XT",
+          "deviceSource": 10486016
+        },
+        {
+          "name": "Balance 2 XT",
+          "deviceSource": 10486017
+        },
+        {
+          "name": "Balance 2 XT",
+          "deviceSource": 10486019
+        },
+        {
+          "name": "Balance 3",
+          "deviceSource": 11141376
+        },
+        {
+          "name": "Balance 3",
+          "deviceSource": 11141377
+        },
+        {
+          "name": "Balance 3",
+          "deviceSource": 11141379
+        },
+        {
+          "name": "Balance 3 Ti",
+          "deviceSource": 11145472
+        },
+        {
+          "name": "Balance 3 Ti",
+          "deviceSource": 11145473
+        },
+        {
+          "name": "Balance 3 Ti",
+          "deviceSource": 11145475
+        },
+        {
+          "name": "Balance Ultra",
+          "deviceSource": 11075840
+        },
+        {
+          "name": "Balance Ultra",
+          "deviceSource": 11075841
+        },
+        {
+          "name": "Balance Ultra",
+          "deviceSource": 11092224
+        },
+        {
+          "name": "Balance Ultra",
+          "deviceSource": 11092225
+        },
+        {
+          "name": "Balance",
+          "deviceSource": 8519936
+        },
+        {
+          "name": "Balance",
+          "deviceSource": 8519937
+        },
+        {
+          "name": "Balance",
+          "deviceSource": 8519939
+        },
+        {
+          "name": "Active Max",
+          "deviceSource": 10813697
+        },
+        {
+          "name": "Active Max",
+          "deviceSource": 10813699
+        },
+        {
+          "name": "Cheetah Pro",
+          "deviceSource": 8126720
+        },
+        {
+          "name": "Cheetah Pro",
+          "deviceSource": 8126721
+        },
+        {
+          "name": "Cheetah Pro",
+          "deviceSource": 8126727
+        },
+        {
+          "name": "Cheetah 2 Ultra",
+          "deviceSource": 9978112
+        },
+        {
+          "name": "Cheetah 2 Ultra",
+          "deviceSource": 9978113
+        },
+        {
+          "name": "T-Rex 3",
+          "deviceSource": 8716544
+        },
+        {
+          "name": "T-Rex 3",
+          "deviceSource": 8716545
+        },
+        {
+          "name": "T-Rex 3",
+          "deviceSource": 8716547
+        },
+        {
+          "name": "T-Rex 3 Pro (48mm)",
+          "deviceSource": 10551552
+        },
+        {
+          "name": "T-Rex 3 Pro (48mm)",
+          "deviceSource": 10551553
+        },
+        {
+          "name": "T-Rex 3 Pro (48mm)",
+          "deviceSource": 10551555
+        },
+        {
+          "name": "T-Rex Ultra 2",
+          "deviceSource": 10879232
+        },
+        {
+          "name": "T-Rex Ultra 2",
+          "deviceSource": 10879233
+        },
+        {
+          "name": "T-Rex Ultra 2",
+          "deviceSource": 10879235
+        }
+      ]
+    },
+    "r466": {
+      "designWidth": 466,
+      "module": {
+        "watchface": {
+          "path": "watchface/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        {
+          "name": "Active 3 Premium",
+          "deviceSource": 10944768
+        },
+        {
+          "name": "Active 3 Premium",
+          "deviceSource": 10944769
+        },
+        {
+          "name": "Active 3 Premium",
+          "deviceSource": 10944771
+        },
+        {
+          "name": "Active 3 Premium",
+          "deviceSource": 10948867
+        },
+        {
+          "name": "Cheetah 2 Pro",
+          "deviceSource": 11010304
+        },
+        {
+          "name": "Cheetah 2 Pro",
+          "deviceSource": 11010305
+        },
+        {
+          "name": "Cheetah 2 Pro",
+          "deviceSource": 11010307
+        },
+        {
+          "name": "T-Rex 3 Pro (44mm)",
+          "deviceSource": 10682624
+        },
+        {
+          "name": "T-Rex 3 Pro (44mm)",
+          "deviceSource": 10682625
+        },
+        {
+          "name": "T-Rex 3 Pro (44mm)",
+          "deviceSource": 10682627
+        },
+        {
+          "name": "T-Rex Dual Solar",
+          "deviceSource": 11403520
+        },
+        {
+          "name": "T-Rex Dual Solar",
+          "deviceSource": 11403521
+        }
+      ]
+    },
+    "r454": {
+      "designWidth": 454,
+      "module": {
+        "watchface": {
+          "path": "watchface/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        {
+          "name": "T-Rex 2",
+          "deviceSource": 418
+        },
+        {
+          "name": "T-Rex 2",
+          "deviceSource": 419
+        },
+        {
+          "name": "Cheetah (Round)",
+          "deviceSource": 8192256
+        },
+        {
+          "name": "Cheetah (Round)",
+          "deviceSource": 8192257
+        },
+        {
+          "name": "T-Rex Ultra",
+          "deviceSource": 6553856
+        },
+        {
+          "name": "T-Rex Ultra",
+          "deviceSource": 6553857
         }
       ]
     }
