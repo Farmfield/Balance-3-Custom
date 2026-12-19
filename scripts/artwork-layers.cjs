@@ -1,4 +1,4 @@
-// Balance X artwork generator (480 reference resolution).
+// Balance 3 Custom artwork generator (480 reference resolution).
 // Splits the original background into fixed neutral layers/base.png (X arms, ticks, lens arcs,
 // heart) and recolourable layers/main-<main>.png (glow, field arcs, dividers, battery track),
 // builds transparent weather frames and battery overlays, and recolours rim glyphs and icons.
@@ -154,7 +154,7 @@ async function writeBattery() {
   }
 }
 
-// Infocal Classic style editor: compact 24 px rows. The six edge slots open full-screen
+// Infocal Z style editor: compact 24 px rows. The six edge slots open full-screen
 // complication lists; colours and AOD cycle in place (9 rows).
 const FIELDS = ['Date', 'World time', 'Distance', 'Battery', 'Steps', 'Next sun event', 'Calories', 'Heart rate', 'Temperature', 'Sunrise', 'Sunset', 'Empty'];
 const PREFIX = ['Top', 'Top right', 'Bottom right', 'Bottom', 'Bottom left', 'Top left'];
@@ -179,7 +179,7 @@ async function png(name, w, h, body) {
 }
 async function writeEditor() {
   fs.rmSync(path.join(out, 'edit'), { recursive: true, force: true });
-  await png('edit/background.png', 480, 480, '<rect width="480" height="480" fill="black"/><text x="240" y="62" text-anchor="middle" font-family="Arial" font-size="26" fill="#f4f6f5">Balance X</text><text x="240" y="424" text-anchor="middle" font-family="Arial" font-size="17" fill="#93a6aa">Tap a row to change</text>');
+  await png('edit/background.png', 480, 480, '<rect width="480" height="480" fill="black"/><text x="240" y="62" text-anchor="middle" font-family="Arial" font-size="26" fill="#f4f6f5">Balance 3 Custom</text><text x="240" y="424" text-anchor="middle" font-family="Arial" font-size="17" fill="#93a6aa">Tap a row to change</text>');
   await png('edit/tip.png', 360, 32, '<rect width="360" height="32" fill="#000000"/>');
   const widths = [];
   for (let r = 0; r < EDIT_ROWS.length; r++) {
@@ -209,7 +209,7 @@ async function main() {
   await writeEditor();
   Object.assign(options, { fields: FIELDS, edit: { height: EDIT.height, startY: EDIT.startY, step: EDIT.step, widths: EDIT.widths } });
   fs.writeFileSync(path.join(project, 'source/artwork-options.json'), JSON.stringify(options, null, 2) + '\n');
-  console.log(`Balance X artwork generated in assets/r480 (${MAIN_COLOURS.length} main, ${ACCENT_COLOURS.length} accent).`);
+  console.log(`Balance 3 Custom artwork generated in assets/r480 (${MAIN_COLOURS.length} main, ${ACCENT_COLOURS.length} accent).`);
 }
 if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });
 module.exports = { glowSvg, backSvg, frontSvg, shadeColours };

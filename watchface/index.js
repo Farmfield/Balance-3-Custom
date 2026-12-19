@@ -78,7 +78,7 @@ const hmSensor = {
 }
 const timer = { createTimer: (_, repeat, callback) => setInterval(callback, repeat), stopTimer: id => clearInterval(id) }
 
-// Companion app IDs. Balance Timer publishes its countdown in shared storage scope 'balance21-timer'
+// Companion app IDs. Face Timer publishes its countdown in shared storage scope 'balance21-timer'
 // and in timer-state.json (API 3.0+ share-storage; unavailable firmware shows the world clock only).
 const TIMER_APP_ID = 1139772
 const HEALTH_APP_ID = 1139582
@@ -103,17 +103,17 @@ function readSharedTimer(fromFile = false) {
 function timerRemaining(state) { return state ? Math.max(0, Math.ceil((state.endMs - Date.now()) / 1000)) : 0 }
 
 
-// Balance X: layered 480-design artwork with native 466/454 scaling, configurable edge
+// Balance 3 Custom: layered 480-design artwork with native 466/454 scaling, configurable edge
 // complications (six independent field slots), main and accent colours, white Balance 3
-// digits, Balance Timer countdown in any World time slot and Time/Full AOD.
+// digits, Face Timer countdown in any World time slot and Time/Full AOD.
 const DESIGN = {"chars":" 0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ.:%-","rimWidths":[7.238,14.87,8.961,13.923,14.252,15.331,14.673,13.83,13.567,15.16,13.83,17.449,17.397,16.673,17.686,16.107,15.067,17.423,18.291,7.422,13.62,17.291,15.449,21.002,18.87,17.397,16.778,17.712,17.568,16.594,12.975,17.66,15.817,22.818,15.291,13.554,14.659,6.106,6.106,18.515,12.922],"numberWidths":[16,8,16,16,18,16,16,16,16,16],"time":[{"x":0,"y":201,"w":84,"h":82},{"x":11.68,"y":201,"w":87,"h":84},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0,"y":201,"w":84,"h":82},{"x":0.37,"y":200,"w":83,"h":87}],"weatherCrop":{"x":154,"y":74,"w":172,"h":37},"minusWidth":13,"degreeWidth":9}
 // Index 0 is the original face colour; 1-20 use the shared Neo palette.
 const COLOURS = [['Original green','52875e'],['Teal','217785'],['Turquoise','2cbfae'],['Mint','5acb99'],['Green','50b65b'],['Lime','96bd3f'],['Yellow','e5cc43'],['Gold','e5a43c'],['Orange','ff6b2c'],['Coral','ef6351'],['Red','e84444'],['Crimson','cb3b60'],['Rose','df548d'],['Pink','e375bb'],['Magenta','cb4cc7'],['Purple','9d60d7'],['Violet','785ed7'],['Indigo','5b6dd6'],['Blue','438edb'],['Sky','4fb7df'],['Cyan','39c7d4']]
 const ACCENT_NAMES = ['White','Teal','Turquoise','Mint','Green','Lime','Yellow','Gold','Orange','Coral','Red','Crimson','Rose','Pink','Magenta','Purple','Violet','Indigo','Blue','Sky','Cyan']
 // Edge complication choices: 0 Date, 1 World time, 2 Distance, 3 Battery, 4 Steps, 5 Next sun event,
-// 6 Calories, 7 Heart rate, 8 Temperature, 9 Sunrise, 10 Sunset, 11 Empty (same order as Infocal Classic).
+// 6 Calories, 7 Heart rate, 8 Temperature, 9 Sunrise, 10 Sunset, 11 Empty (same order as Infocal Z).
 const FIELD_COUNT = 12
-// Compact Infocal Classic style editor rows (9 rows: six fields, Main, Accent, AOD).
+// Compact Infocal Z style editor rows (9 rows: six fields, Main, Accent, AOD).
 const EDIT = { startY: 118, step: 24, h: 24, widths: [360,360,360,360,360,360,360,360,360] }
 
 // Native-resolution scaling: artwork exists for 480, 466 and 454 px screens.
@@ -220,7 +220,7 @@ WatchFace({
   createWidget(hmUI.widget.FILL_RECT,{x:0,y:0,w:480,h:480,color:0,show_level:A})
   const fields=Array.from({length:6},()=>[])
   const lastSlotText=new Map()
-  // Balance Timer countdown state (shared storage is read on normal refresh/resume only).
+  // Face Timer countdown state (shared storage is read on normal refresh/resume only).
   let countdownPoll=null,countdownTemplate='00:00',worldTimerOn=false
   function stopCountdownPoll(){ if(countdownPoll!==null){const old=countdownPoll;countdownPoll=null;try{timer.stopTimer(old)}catch(_){}} }
   function hideRim(target){target.forEach(slot=>slot.forEach(w=>set(w,hmUI.prop.VISIBLE,false)))}
@@ -309,7 +309,7 @@ WatchFace({
     set(icon,hmUI.prop.MORE,{x:start-4,y:114,w:55,h:55,src:'weather/icons/'+mainColour+'/'+index+'.png'})
     set(temperature,hmUI.prop.MORE,Object.assign({},temperatureProps,{x:start+52}))
   }
-  // --- Configurable edge complications + Balance Timer countdown ------------------
+  // --- Configurable edge complications + Face Timer countdown ------------------
   let timerZones=[]
   const tides=()=>weatherData&&weatherData.tideData&&weatherData.tideData.data
   function fieldParts(slot){
@@ -437,10 +437,10 @@ WatchFace({
   this.cleanup=()=>{stop();if(minute!==undefined)time.removeEventListener(minute,refresh)}
   refresh(true)
   createWidget(hmUI.widget.IMG_CLICK,{x:105,y:78,w:270,h:110,src:'weather-tap.png',type:hmUI.data_type.WEATHER_CURRENT,show_level:N})
-  // Transparent rim zones: tapping a World time (or TMR) slot opens Balance Timer.
+  // Transparent rim zones: tapping a World time (or TMR) slot opens Face Timer.
   timerZones=TIMER_ZONE_BOXES.map(box=>{
     const zone=createWidget(hmUI.widget.IMG,{x:box[0],y:box[1],w:box[2],h:box[3],src:'timer-tap.png',show_level:N})
-    zone.addEventListener(hmUI.event.CLICK_UP,()=>{if(active())hmApp.startApp({appid:TIMER_APP_ID,url:'page/index',name:'Balance Timer'})})
+    zone.addEventListener(hmUI.event.CLICK_UP,()=>{if(active())hmApp.startApp({appid:TIMER_APP_ID,url:'page/index',name:'Face Timer'})})
     return zone
   })
   updateTimerZones()

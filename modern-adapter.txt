@@ -78,7 +78,7 @@ const hmSensor = {
 }
 const timer = { createTimer: (_, repeat, callback) => setInterval(callback, repeat), stopTimer: id => clearInterval(id) }
 
-// Companion app IDs. Balance Timer publishes its countdown in shared storage scope 'balance21-timer'
+// Companion app IDs. Face Timer publishes its countdown in shared storage scope 'balance21-timer'
 // and in timer-state.json (API 3.0+ share-storage; unavailable firmware shows the world clock only).
 const TIMER_APP_ID = 1139772
 const HEALTH_APP_ID = 1139582

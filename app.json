@@ -2,18 +2,18 @@
   "configVersion": "v3",
   "app": {
     "appId": 1141726,
-    "appName": "Balance X",
+    "appName": "Balance 3 Custom",
     "appType": "watchface",
     "version": {
-      "name": "1.1.0",
-      "code": 10
+      "name": "1.2.0",
+      "code": 11
     },
     "icon": "icon.png",
     "cover": [
       "preview.png"
     ],
     "vender": "Farmfield",
-    "description": "Black Balance face with white Balance 3 digits, a live Balance Timer countdown and editable edge complications, main and accent colours"
+    "description": "Black Balance face with white Balance 3 digits, a live Face Timer countdown and editable edge complications, main and accent colours"
   },
   "runtime": {
     "apiVersion": {
@@ -297,7 +297,7 @@
   },
   "i18n": {
     "en-US": {
-      "appName": "Balance X"
+      "appName": "Balance 3 Custom"
     }
   },
   "defaultLanguage": "en-US"

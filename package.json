@@ -1,9 +1,9 @@
 {
-  "name": "balance-x",
-  "version": "1.1.0",
+  "name": "balance-3-custom",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "Balance X with a live Balance Timer countdown, editable edge complications and colours",
+  "description": "Balance 3 Custom with a live Face Timer countdown, editable edge complications and colours",
   "scripts": {
     "generate": "node scripts/balance21-timer-runtime.cjs",
     "artwork": "node scripts/artwork-layers.cjs && node scripts/build-resolution-assets.cjs",
