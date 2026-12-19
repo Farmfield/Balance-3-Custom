@@ -1,0 +1,76 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 1141726,
+    "appName": "Balance X",
+    "appType": "watchface",
+    "version": {
+      "name": "1.0.8",
+      "code": 9
+    },
+    "icon": "icon.png",
+    "cover": [
+      "preview.png"
+    ],
+    "vender": "Farmfield",
+    "description": "Balance X with a live Balance Timer countdown"
+  },
+  "runtime": {
+    "apiVersion": {
+      "minVersion": "4.0.0",
+      "target": "4.0.0",
+      "compatible": "4.0.0"
+    }
+  },
+  "permissions": [
+    "device:os.local_storage",
+    "data:user.hd.heart_rate",
+    "data:user.hd.step",
+    "data:user.hd.distance"
+  ],
+  "targets": {
+    "active-max": {
+      "designWidth": 480,
+      "module": {
+        "watchface": {
+          "path": "watchface/index",
+          "main": 1,
+          "editable": 1,
+          "lockscreen": 1
+        }
+      },
+      "platforms": [
+        {
+          "name": "Balance 2",
+          "deviceSource": 9568512
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 9568513
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 9568515
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 9572608
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 9572609
+        },
+        {
+          "name": "Balance 2",
+          "deviceSource": 9572611
+        }
+      ]
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Balance X"
+    }
+  },
+  "defaultLanguage": "en-US"
+}

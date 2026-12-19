@@ -1,0 +1,25 @@
+const fs=require('node:fs')
+const path=require('node:path')
+const os=require('node:os')
+const verify=require('./verify-package.cjs')
+const account=JSON.parse(fs.readFileSync(path.join(os.homedir(),'.zepp/userData_cache/userfile.txt')))
+const url=new URL(fs.readFileSync('preview-url.txt','utf8').trim())
+async function check(source){
+ const link=new URL('https://'+url.host+url.pathname+url.search)
+ link.searchParams.set('userid',account.userid)
+ link.searchParams.set('deviceSource',source)
+ const response=await fetch(link,{headers:{apptoken:account.apptoken},signal:AbortSignal.timeout(25000)})
+ const data=Buffer.from(await response.arrayBuffer())
+ console.log(source,response.status,data.length)
+ if(!response.ok)throw Error('Preview status '+response.status)
+ const descriptor=JSON.parse(data)
+ if(descriptor.appid!==1141726||!descriptor.devices.includes(source))throw Error('Device mismatch')
+ const cdn=await fetch(descriptor.url,{signal:AbortSignal.timeout(30000)})
+ const pkg=Buffer.from(await cdn.arrayBuffer())
+ console.log(source,'package',cdn.status,pkg.length)
+ if(!cdn.ok)throw Error('Package download failed')
+ await verify(pkg)
+}
+Promise.all([9572608,9572609,9572611,9568512,9568513,9568515].map(check)).catch(e=>{console.error(e.message);process.exitCode=1})
+
+
